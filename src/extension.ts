@@ -1,23 +1,105 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
-import * as vscode from 'vscode';
+import * as vscode from "vscode";
+import * as path from "path";
+import * as fs from "fs";
+import * as sharp from "sharp";
 
-// this method is called when your extension is activated
-// your extension is activated the very first time the command is executed
+class ImageCompressorProvider
+  implements vscode.TreeDataProvider<vscode.TreeItem>
+{
+  private _onDidChangeTreeData: vscode.EventEmitter<
+    vscode.TreeItem | undefined | null | void
+  > = new vscode.EventEmitter<vscode.TreeItem | undefined | null | void>();
+  readonly onDidChangeTreeData: vscode.Event<
+    vscode.TreeItem | undefined | null | void
+  > = this._onDidChangeTreeData.event;
+
+  refresh(): void {
+    this._onDidChangeTreeData.fire();
+  }
+
+  getTreeItem(element: vscode.TreeItem): vscode.TreeItem {
+    return element;
+  }
+
+  getChildren(element?: vscode.TreeItem): Thenable<vscode.TreeItem[]> {
+    if (element) {
+      return Promise.resolve([]);
+    } else {
+      return Promise.resolve([
+        new CompressButton("压缩图片", "image-compressor.compress"),
+      ]);
+    }
+  }
+}
+
+class CompressButton extends vscode.TreeItem {
+  constructor(
+    public readonly label: string,
+    public readonly commandId: string
+  ) {
+    super(label, vscode.TreeItemCollapsibleState.None);
+    this.command = {
+      title: label,
+      command: commandId,
+      arguments: [],
+    };
+    this.iconPath = new vscode.ThemeIcon("file-media");
+    this.contextValue = "compressButton";
+  }
+}
+
 export function activate(context: vscode.ExtensionContext) {
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "helloworld-sample" is now active!');
+  // 注册树视图
+  const treeDataProvider = new ImageCompressorProvider();
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider(
+      "image-compressor.view",
+      treeDataProvider
+    )
+  );
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('extension.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
+  // 注册命令
+  context.subscriptions.push(
+    vscode.commands.registerCommand("image-compressor.compress", async () => {
+      const fileUri = await vscode.window.showOpenDialog({
+        canSelectMany: false,
+        openLabel: "选择要压缩的图片",
+        filters: {
+          Images: ["jpg", "jpeg", "png", "webp"],
+        },
+      });
 
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World!');
-	});
+      if (!fileUri || fileUri.length === 0) {
+        return;
+      }
 
-	context.subscriptions.push(disposable);
+      const filePath = fileUri[0].fsPath;
+      const extname = path.extname(filePath).toLowerCase();
+
+      try {
+        await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: "压缩图片中...",
+            cancellable: false,
+          },
+          async () => {
+            // 使用 sharp 压缩
+            await sharp(filePath)
+              .jpeg({ quality: 80, mozjpeg: true }) // 处理 JPEG
+              .png({ quality: 80, compressionLevel: 9 }) // 处理 PNG
+              .webp({ quality: 80 }) // 处理 WebP
+              .toFile(filePath + ".compressed"); // 保存为新文件
+
+            vscode.window.showInformationMessage(
+              `图片压缩完成: ${path.basename(filePath)}.compressed`
+            );
+            treeDataProvider.refresh();
+          }
+        );
+      } catch (error) {
+        vscode.window.showErrorMessage(`压缩失败: ${error}`);
+      }
+    })
+  );
 }

@@ -11,15 +11,38 @@
 	"categories": [
 		"Other"
 	],
-	"activationEvents": [],
+	"activationEvents": [
+		"onView:image-compressor.view",
+		"onCommand:image-compressor.compress"
+	],
 	"main": "./out/extension.js",
 	"contributes": {
 		"commands": [
 			{
-				"command": "extension.helloWorld",
-				"title": "Hello World"
+				"command": "image-compressor.compress",
+				"title": "Compress Images in Folder",
+				"icon": "media/dep.svg"
 			}
-		]
+		],
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "image-compressor",
+					"title": "Image Compressor",
+					"icon": "media/dep.svg"
+				}
+			]
+		},
+		"views": {
+			"image-compressor": [
+				{
+					"id": "image-compressor.view",
+					"name": "Image Compressor",
+					"when": "true",
+					"icon": "media/dep.svg"
+				}
+			]
+		}
 	},
 	"scripts": {
 		"vscode:prepublish": "npm run compile",
@@ -35,5 +58,8 @@
 		"eslint": "^9.13.0",
 		"typescript": "^5.8.2",
 		"typescript-eslint": "^8.26.0"
+	},
+	"dependencies": {
+		"sharp": "^0.34.3"
 	}
 }
