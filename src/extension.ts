@@ -22,29 +22,8 @@ class ImageCompressorProvider
   }
 
   getChildren(element?: vscode.TreeItem): Thenable<vscode.TreeItem[]> {
-    if (element) {
-      return Promise.resolve([]);
-    } else {
-      return Promise.resolve([
-        new CompressButton("压缩图片", "image-compressor.compress"),
-      ]);
-    }
-  }
-}
-
-class CompressButton extends vscode.TreeItem {
-  constructor(
-    public readonly label: string,
-    public readonly commandId: string
-  ) {
-    super(label, vscode.TreeItemCollapsibleState.None);
-    this.command = {
-      title: label,
-      command: commandId,
-      arguments: [],
-    };
-    this.iconPath = new vscode.ThemeIcon("file-media");
-    this.contextValue = "compressButton";
+    // 使用 viewsWelcome 替代自定义按钮
+    return Promise.resolve([]);
   }
 }
 
