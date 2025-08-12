@@ -43,6 +43,11 @@
 				"view": "image-compressor.view",
 				"contents": "1. 压缩选择图片,可选择多张图片压缩。\n[选择并压缩图片](command:image-compressor.compress)",
 				"when": "true"
+			},
+			{
+				"view": "image-compressor.view",
+				"contents": "2. 压缩选择图片,可选择文件夹。\n[选择文件夹并压缩图片](command:image-compressor.compressFolder)",
+				"when": "true"
 			}
 		]
 	},
