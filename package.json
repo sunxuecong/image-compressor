@@ -29,7 +29,7 @@
 				{
 					"id": "image-compressor",
 					"title": "Image Compressor",
-					"icon": "media/dep.svg"
+					"icon": "media/compression.svg"
 				}
 			]
 		},
