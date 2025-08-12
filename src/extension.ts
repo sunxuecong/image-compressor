@@ -63,14 +63,19 @@ export class ImageCompressor {
    */
   private async compressImage(): Promise<void> {
     try {
-      const fileUri = await this.showFilePicker();
-      if (!fileUri) return;
+      const fileUris = await this.showFilePicker();
+      if (!fileUris || fileUris.length === 0) return;
 
-      const { filePath, outputPath } = this.prepareFilePaths(fileUri.fsPath);
-      await this.processImage(filePath, outputPath);
+      const compressionTasks = fileUris.map(async (fileUri) => {
+        const { filePath, outputPath } = this.prepareFilePaths(fileUri.fsPath);
+        await this.processImage(filePath, outputPath);
+        return path.basename(outputPath);
+      });
+
+      const compressedFiles = await Promise.all(compressionTasks);
 
       vscode.window.showInformationMessage(
-        `图片压缩完成: ${path.basename(outputPath)}`
+        `图片压缩完成: ${compressedFiles.join(", ")}`
       );
       this.treeDataProvider.refresh();
     } catch (error) {
@@ -81,13 +86,13 @@ export class ImageCompressor {
   /**
    * 处理文件选择
    */
-  private async showFilePicker(): Promise<vscode.Uri | undefined> {
+  private async showFilePicker(): Promise<vscode.Uri[] | undefined> {
     const fileUris = await vscode.window.showOpenDialog({
-      canSelectMany: false,
+      canSelectMany: true,  // 修改为true以支持多选
       openLabel: "选择要压缩的图片",
       filters: { Images: SUPPORTED_EXTENSIONS },
     });
-    return fileUris?.[0];
+    return fileUris;
   }
 
   /**
@@ -118,7 +123,7 @@ export class ImageCompressor {
     await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: "正在压缩图片...",
+        title: `正在压缩图片: ${path.basename(inputPath)}...`,
         cancellable: false,
       },
       async () => {
