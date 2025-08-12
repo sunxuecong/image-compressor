@@ -1,19 +1,16 @@
 import * as vscode from "vscode";
 import * as path from "path";
-import * as fs from "fs";
 import * as sharp from "sharp";
 
-const quality = 80;
+// 常量配置
+const DEFAULT_QUALITY = 80;
+const SUPPORTED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 
 class ImageCompressorProvider
   implements vscode.TreeDataProvider<vscode.TreeItem>
 {
-  private _onDidChangeTreeData: vscode.EventEmitter<
-    vscode.TreeItem | undefined | null | void
-  > = new vscode.EventEmitter<vscode.TreeItem | undefined | null | void>();
-  readonly onDidChangeTreeData: vscode.Event<
-    vscode.TreeItem | undefined | null | void
-  > = this._onDidChangeTreeData.event;
+  private _onDidChangeTreeData = new vscode.EventEmitter<void>();
+  readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
   refresh(): void {
     this._onDidChangeTreeData.fire();
@@ -23,73 +20,125 @@ class ImageCompressorProvider
     return element;
   }
 
-  getChildren(element?: vscode.TreeItem): Thenable<vscode.TreeItem[]> {
-    // 使用 viewsWelcome 替代自定义按钮
+  getChildren(): Thenable<vscode.TreeItem[]> {
     return Promise.resolve([]);
   }
 }
 
+export class ImageCompressor {
+  private treeDataProvider: ImageCompressorProvider;
+
+  constructor(private context: vscode.ExtensionContext) {
+    this.treeDataProvider = new ImageCompressorProvider();
+    this.registerCommands();
+    this.registerViews();
+  }
+
+  /**
+   * 负责注册命令
+   */
+  private registerViews(): void {
+    this.context.subscriptions.push(
+      vscode.window.registerTreeDataProvider(
+        "image-compressor.view",
+        this.treeDataProvider
+      )
+    );
+  }
+
+  /**
+   * 负责注册视图
+   */
+  private registerCommands(): void {
+    this.context.subscriptions.push(
+      vscode.commands.registerCommand(
+        "image-compressor.compress",
+        this.compressImage.bind(this)
+      )
+    );
+  }
+
+  /**
+   * 处理压缩逻辑
+   */
+  private async compressImage(): Promise<void> {
+    try {
+      const fileUri = await this.showFilePicker();
+      if (!fileUri) return;
+
+      const { filePath, outputPath } = this.prepareFilePaths(fileUri.fsPath);
+      await this.processImage(filePath, outputPath);
+
+      vscode.window.showInformationMessage(
+        `图片压缩完成: ${path.basename(outputPath)}`
+      );
+      this.treeDataProvider.refresh();
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  /**
+   * 处理文件选择
+   */
+  private async showFilePicker(): Promise<vscode.Uri | undefined> {
+    const fileUris = await vscode.window.showOpenDialog({
+      canSelectMany: false,
+      openLabel: "选择要压缩的图片",
+      filters: { Images: SUPPORTED_EXTENSIONS },
+    });
+    return fileUris?.[0];
+  }
+
+  /**
+   * 处理路径计算
+   */
+  private prepareFilePaths(originalPath: string): {
+    filePath: string;
+    outputPath: string;
+  } {
+    const extname = path.extname(originalPath);
+    const ext = extname.substring(1); // 去掉点
+    const fileNameWithoutExt = path.basename(originalPath, extname);
+    const dirname = path.dirname(originalPath);
+
+    const newFileName = `${fileNameWithoutExt}-compressed${extname}`;
+    const outputPath = path.join(dirname, newFileName);
+
+    return { filePath: originalPath, outputPath };
+  }
+
+  /**
+   * 实际压缩逻辑
+   */
+  private async processImage(
+    inputPath: string,
+    outputPath: string
+  ): Promise<void> {
+    await vscode.window.withProgress(
+      {
+        location: vscode.ProgressLocation.Notification,
+        title: "正在压缩图片...",
+        cancellable: false,
+      },
+      async () => {
+        const ext = path.extname(inputPath).substring(1) as keyof sharp.FormatEnum;
+        await sharp(inputPath)
+          .toFormat(ext , { quality: DEFAULT_QUALITY })
+          .toFile(outputPath);
+      }
+    );
+  }
+
+  /**
+   * 统一错误处理
+   */
+  private handleError(error: unknown): void {
+    const message = error instanceof Error ? error.message : "未知错误";
+    vscode.window.showErrorMessage(`压缩失败: ${message}`);
+  }
+}
+
 export function activate(context: vscode.ExtensionContext) {
-  // 注册树视图
-  const treeDataProvider = new ImageCompressorProvider();
-  context.subscriptions.push(
-    vscode.window.registerTreeDataProvider(
-      "image-compressor.view",
-      treeDataProvider
-    )
-  );
-
-  // 注册命令
-  context.subscriptions.push(
-    vscode.commands.registerCommand("image-compressor.compress", async () => {
-      const fileUri = await vscode.window.showOpenDialog({
-        canSelectMany: false,
-        openLabel: "选择要压缩的图片",
-        filters: {
-          Images: ["jpg", "jpeg", "png", "webp"],
-        },
-      });
-
-      if (!fileUri || fileUri.length === 0) {
-        return;
-      }
-
-      const filePath = fileUri[0].fsPath;
-      // 扩展名带.
-      const extname = path.extname(filePath);
-      // 扩展名不带.
-      const ext = path.extname(filePath).replace(".", "");
-      // 文件名 不带扩展名
-      const fileNameWithoutExt = path.basename(filePath, extname);
-      // 目录名
-      const dirname = path.dirname(filePath);
-
-      // 新文件名：原文件名 + "压缩" + 原扩展名
-      const newFileName = `${fileNameWithoutExt}压缩${extname}`;
-      // 新文件输入的路径 + 新文件名
-      const outputPath = path.join(dirname, newFileName);
-      try {
-        await vscode.window.withProgress(
-          {
-            location: vscode.ProgressLocation.Notification,
-            title: "压缩图片中...",
-            cancellable: false,
-          },
-          async () => {
-            // 使用 sharp 压缩
-            await sharp(filePath)
-              .toFormat(ext as any, { quality })
-              .toFile(outputPath); // 保存为新文件
-
-            vscode.window.showInformationMessage(
-              `图片压缩完成: ${newFileName}`
-            );
-            treeDataProvider.refresh();
-          }
-        );
-      } catch (error) {
-        vscode.window.showErrorMessage(`压缩失败: ${error}`);
-      }
-    })
-  );
+  new ImageCompressor(context);
 }
