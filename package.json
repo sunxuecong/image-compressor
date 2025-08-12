@@ -45,12 +45,12 @@
 		"viewsWelcome": [
 			{
 				"view": "image-compressor.view",
-				"contents": "压缩图片\n[选择并压缩图片](command:image-compressor.compress)\n\n或者右键点击资源管理器中的图片文件来压缩。",
+				"contents": "1. 压缩选择图片,可选择多张图片压缩。\n[选择并压缩图片](command:image-compressor.compress)",
 				"when": "true"
 			},
 			{
 				"view": "image-compressor.view",
-				"contents": "压缩文件夹\n[选择并压缩图片](command:image-compressor.compress)\n\n或者右键点击资源管理器中的图片文件来压缩。",
+				"contents": "2. 压缩文件夹\n[选择并压缩图片](command:image-compressor.compress)",
 				"when": "true"
 			}
 		]
