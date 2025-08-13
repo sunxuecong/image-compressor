@@ -1,7 +1,7 @@
 {
 	"name": "img2small",
-	"displayName": "img2small",
-	"description": "A lightweight VS Code extension for compressing and optimizing images. Supports JPEG, PNG, WebP, AVIF formats with customizable compression settings.",
+	"displayName": "mg2small - Image Compressor",
+	"description": "A VS Code extension for compressing images in folders",
 	"version": "1.0.0",
 	"publisher": "sunxuecong",
 	"repository": {
@@ -28,7 +28,7 @@
 	"categories": [
 		"Other"
 	],
-	"icon": "media/icon.png",
+	"icon": "media/dep.png",
 	"main": "./out/extension.js",
 	"contributes": {
 		"commands": [
@@ -59,12 +59,12 @@
 		"viewsWelcome": [
 			{
 				"view": "image-compressor.view",
-				"contents": "**img2small - Image Compressor**\n\nSupported formats: JPEG, PNG, WebP, AVIF\n\n1. Compress selected images (supports multiple selection)\n[Select Images](command:image-compressor.compress)\n\n",
+				"contents": "** 图片压缩工具 **\n\n - 支持格式: JPEG、PNG、WebP、GIF\n\n ** 功能特点 **:\n- 压缩后的图片自动保存到/compressed文件夹\n- 保持原始文件名和格式不变 \n\n\n\n\n\n 1. 压缩选中的图片(支持多选)\n[选择图片](command:image-compressor.compress)\n\n",
 				"when": "true"
 			},
 			{
 				"view": "image-compressor.view",
-				"contents": "2. Compress all images in a folder\n[Select Folder](command:image-compressor.compressFolder)\n\n**Features**:\n- Adjustable quality (0-100)\n- Format conversion\n- Preserve metadata\n- Fast batch processing",
+				"contents": "2. 压缩文件夹内所有图片 (不包含子文件夹)\n[选择文件夹](command:image-compressor.compressFolder)\n\n ",
 				"when": "true"
 			}
 		]

@@ -1,27 +1,57 @@
-# Hello World Sample
+# img2small - Image Compressor
 
-This is a Hello World example that shows you how to use VS Code API.
+A lightweight VS Code extension for compressing and optimizing images. Supports JPEG, PNG, WebP, AVIF, GIF, TIFF formats with customizable compression settings.
 
-Guide for this sample: https://code.visualstudio.com/api/get-started/your-first-extension.
+## Features
+
+- Compress various image formats (JPEG, PNG, WebP, AVIF, GIF, TIFF)
+- Batch compression of selected images
+- Compress all images in a folder (non-recursive)
+- Automatically creates output folders with incremental naming
+- Progress indication during compression
 
 ## Demo
 
-![demo](demo.gif)
+![demo](demo.png)
 
-## VS Code API
+## Supported Formats
 
-### `vscode` module
+- JPEG/JPG
+- PNG
+- WebP
+- AVIF
+- GIF
+- TIFF/TIF
 
-- [`commands.registerCommand`](https://code.visualstudio.com/api/references/vscode-api#commands.registerCommand)
-- [`window.showInformationMessage`](https://code.visualstudio.com/api/references/vscode-api#window.showInformationMessage)
+## Usage
 
-### Contribution Points
+1. **Compress Selected Images**:
+   - Open the command palette (Ctrl+Shift+P or Cmd+Shift+P)
+   - Run `Compress Images in Folder`
+   - Select one or multiple images to compress
 
-- [`contributes.commands`](https://code.visualstudio.com/api/references/contribution-points#contributes.commands)
+2. **Compress Images in Folder**:
+   - Open the command palette (Ctrl+Shift+P or Cmd+Shift+P)
+   - Run `Compress Images in Folder`
+   - Select a folder containing images to compress (only images in the selected folder, not subfolders)
 
-## Running the Sample
+## Installation
+
+1. Install from VS Code Marketplace
+2. Search for "img2small"
+3. Click Install
+
+## Running the Extension Locally
 
 - Run `npm install` in terminal to install dependencies
 - Run the `Run Extension` target in the Debug View. This will:
 	- Start a task `npm: watch` to compile the code
 	- Run the extension in a new VS Code window
+
+## Configuration
+
+The extension uses a default quality setting of 80 for compression. To adjust compression settings, you can modify the source code.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
