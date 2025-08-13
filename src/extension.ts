@@ -150,8 +150,7 @@ export class ImageCompressor {
     
     // 读取当前文件夹内容（不递归子文件夹）
     const entries = fs.readdirSync(folderPath, { withFileTypes: true });
-    
-    
+
     for (const entry of entries) {
       // 只处理文件，忽略子文件夹
       if (entry.isFile() && this.isSupportedImageFile(entry.name)) {
@@ -173,37 +172,67 @@ export class ImageCompressor {
   }
 
   /**
+   * 创建一个唯一的输出文件夹（compressed、compressed-1、compressed-2...）
+   * @param baseDir 基准目录
+   * @returns 返回创建好的文件夹路径
+   */
+  private createUniqueOutputFolder(baseDir: string): string {
+    let folderName = "compressed";
+    let outputDir = path.join(baseDir, folderName);
+    let counter = 1;
+
+    // 如果文件夹已存在则递增命名
+    while (fs.existsSync(outputDir)) {
+      folderName = `compressed-${counter}`;
+      outputDir = path.join(baseDir, folderName);
+      counter++;
+    }
+
+    // 创建文件夹
+    fs.mkdirSync(outputDir);
+    return outputDir;
+  }
+
+  /**
    * 处理多个文件压缩任务
    * @param fileUris 要压缩的文件URI数组
    */
   private async processFiles(fileUris: vscode.Uri[]): Promise<void> {
+    if (fileUris.length === 0) return;
+
+    // 获取第一个文件的目录作为输出基准目录
+    const baseDir = path.dirname(fileUris[0].fsPath);
+
+    // 创建递增的 compressed 文件夹
+    const outputDir = this.createUniqueOutputFolder(baseDir);
+
     const compressionTasks = fileUris.map(async (fileUri) => {
-      const { filePath, outputPath } = this.prepareFilePaths(fileUri.fsPath);
+      const { filePath, outputPath } = this.prepareFilePaths(fileUri.fsPath, outputDir);
       await this.processImage(filePath, outputPath);
       return path.basename(outputPath);
     });
 
     const compressedFiles = await Promise.all(compressionTasks);
     vscode.window.showInformationMessage(
-      `已压缩 ${compressedFiles.length} 个文件: ${compressedFiles.join(", ")}`
+      `已压缩 ${compressedFiles.length} 个文件，存放于: ${outputDir}`
     );
   }
 
   /**
    * 准备文件路径，生成输出路径
    * @param originalPath 原始文件路径
+   * @param outputDir 输出文件夹路径
    * @returns 返回包含原始路径和输出路径的对象
    */
-  private prepareFilePaths(originalPath: string): {
+  private prepareFilePaths(originalPath: string, outputDir: string): {
     filePath: string;
     outputPath: string;
   } {
     const extname = path.extname(originalPath);
     const fileNameWithoutExt = path.basename(originalPath, extname);
-    const dirname = path.dirname(originalPath);
 
     const newFileName = `${fileNameWithoutExt}-compressed${extname}`;
-    const outputPath = path.join(dirname, newFileName);
+    const outputPath = path.join(outputDir, newFileName);
 
     return { filePath: originalPath, outputPath };
   }
