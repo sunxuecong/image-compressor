@@ -1,6 +1,6 @@
 {
 	"name": "img2small",
-	"displayName": "mg2small - Image Compressor",
+	"displayName": "img2small - Image Compressor",
 	"description": "A VS Code extension for compressing images in folders",
 	"version": "1.0.0",
 	"publisher": "sunxuecong",

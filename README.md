@@ -12,7 +12,7 @@ A lightweight VS Code extension for compressing and optimizing images. Supports 
 
 ## Demo
 
-![demo](demo.png)
+![demo](https://cdn.jsdelivr.net/gh/sunxuecong/static/vscode-ext-demo4.png)
 
 ## Supported Formats
 
