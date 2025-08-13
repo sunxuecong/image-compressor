@@ -5,7 +5,7 @@ import * as sharp from "sharp";
 
 // 常量配置
 const DEFAULT_QUALITY = 80;
-const SUPPORTED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+const SUPPORTED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif", "avif", "tiff", "tif"];
 
 /**
  * 图片压缩器的树形视图提供者
