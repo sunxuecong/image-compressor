@@ -2,7 +2,7 @@
 	"name": "img2small",
 	"displayName": "img2small - Image Compressor",
 	"description": "A VS Code extension for compressing images in folders",
-	"version": "1.0.3",
+	"version": "1.0.4",
 	"publisher": "sunxuecong",
 	"repository": {
 		"type": "git",
