@@ -231,7 +231,7 @@ export class ImageCompressor {
     const extname = path.extname(originalPath);
     const fileNameWithoutExt = path.basename(originalPath, extname);
 
-    const newFileName = `${fileNameWithoutExt}-compressed${extname}`;
+    const newFileName = `${fileNameWithoutExt}${extname}`;
     const outputPath = path.join(outputDir, newFileName);
 
     return { filePath: originalPath, outputPath };
