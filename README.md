@@ -1,20 +1,29 @@
-# image-compressor - Image Compressor
+<!--
+ * @Author: sunxuecong 1668840900@qq.com
+ * @Date: 2025-09-04 22:36:38
+ * @LastEditors: sunxuecong 1668840900@qq.com
+ * @LastEditTime: 2025-09-04 22:46:28
+ * @FilePath: /img2small/README.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 
-A lightweight VS Code extension for compressing and optimizing images. Supports JPEG, PNG, WebP, AVIF, GIF, TIFF formats with customizable compression settings.
+# img2small - 图片压缩 VS Code 扩展
 
-## Features
+一个轻量级的 VS Code 扩展，支持批量压缩和优化图片。支持 JPEG、PNG、WebP、AVIF、GIF、TIFF 等格式，压缩后自动生成输出至compressed文件夹。
 
-- Compress various image formats (JPEG, PNG, WebP, AVIF, GIF, TIFF)
-- Batch compression of selected images
-- Compress all images in a folder (non-recursive)
-- Automatically creates output folders with incremental naming
-- Progress indication during compression
+## 功能介绍
 
-## Demo
+- 支持多种图片格式（JPEG、PNG、WebP、AVIF、GIF、TIFF）
+- 批量压缩选中的图片
+- 一键压缩文件夹内所有图片（不递归子文件夹）
+- 自动创建递增命名的输出文件夹（compressed、compressed-1、compressed-2...）
+- 压缩进度通知
 
-![demo](https://cdn.jsdelivr.net/gh/sunxuecong/static/vscode-ext-demo4.png)
+## 使用演示
 
-## Supported Formats
+![演示](vscode-ext-demo.png)
+
+## 支持格式
 
 - JPEG/JPG
 - PNG
@@ -23,35 +32,22 @@ A lightweight VS Code extension for compressing and optimizing images. Supports 
 - GIF
 - TIFF/TIF
 
-## Usage
 
-1. **Compress Selected Images**:
-   - Open the command palette (Ctrl+Shift+P or Cmd+Shift+P)
-   - Run `Compress Images in Folder`
-   - Select one or multiple images to compress
+## 安装方法
 
-2. **Compress Images in Folder**:
-   - Open the command palette (Ctrl+Shift+P or Cmd+Shift+P)
-   - Run `Compress Images in Folder`
-   - Select a folder containing images to compress (only images in the selected folder, not subfolders)
+1. 从 VS Code 中搜索 `img2small` 搜索并安装插件市场安装
+2. 或下载本项目的 `.vsix` 文件手动安装
 
-## Installation
+## 相关链接
 
-1. Install from VS Code Marketplace
-2. Search for "image-compressor"
-3. Click Install
+- [GitHub 仓库](https://github.com/sunxuecong/image-compressor)
+- [问题反馈](https://github.com/sunxuecong/image-compressor/issues)
 
-## Running the Extension Locally
+## 开发者
 
-- Run `npm install` in terminal to install dependencies
-- Run the `Run Extension` target in the Debug View. This will:
-	- Start a task `npm: watch` to compile the code
-	- Run the extension in a new VS Code window
+- 作者：sunxuecong
 
-## Configuration
+---
 
-The extension uses a default quality setting of 80 for compression. To adjust compression settings, you can modify the source code.
+如有建议或问题欢迎在 GitHub 提 Issue。
 
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
