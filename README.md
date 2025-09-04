@@ -1,4 +1,4 @@
-# img2small - Image Compressor
+# image-compressor - Image Compressor
 
 A lightweight VS Code extension for compressing and optimizing images. Supports JPEG, PNG, WebP, AVIF, GIF, TIFF formats with customizable compression settings.
 
@@ -38,7 +38,7 @@ A lightweight VS Code extension for compressing and optimizing images. Supports 
 ## Installation
 
 1. Install from VS Code Marketplace
-2. Search for "img2small"
+2. Search for "image-compressor"
 3. Click Install
 
 ## Running the Extension Locally
